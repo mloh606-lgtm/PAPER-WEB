@@ -342,7 +342,7 @@ body.dark .pb-switch{background:#37313e;border-color:#5e526a}body.dark .pb-switc
 }
 @media print{#paperMobileHeader,#paperMobileNav,#paperMobileFocus{display:none!important}}
 </style>
-<header><b style="letter-spacing:4px;font-size:12px">PAPER <small style="letter-spacing:0;font-weight:400;opacity:.65">1.3-04</small></b><div class="paper-desk-identity"><span id="desk" title="Personalise your desk"></span><input id="name" placeholder="Document title" aria-label="Document title"></div><nav id="paperMobileHeader" aria-label="Document actions"><button id="paperMobileSave" onclick="paperMobileAction('save')" aria-label="Save document">Save</button><button id="paperMobileShare" onclick="paperMobileAction('share')" aria-label="Share document">Share</button><button id="paperMobileFile" onclick="paperMobileAction('file')" aria-label="File and workspace menu" aria-expanded="false">⋯</button></nav><div class="paper-desktop-actions"><button onclick="togglePaperMenu()" aria-label="File and workspace menu">File</button><button id="toggleFormat" onclick="toggleFormatting()" title="Typography and page layout">Formatting</button><button id="structureButton" onclick="toggleStructurePanel()" title="Headings, descriptors, numbering and inserted objects">Organise</button><button id="quickProcess" onclick="remember();selectWritingMode('process')" title="Process Blueprinting">Process</button><button id="assistantsButton" onclick="openAssistants()" title="Choose a writing assistant">More tools</button><button onclick="openUniversalSave()" title="Save or export your current document">Save</button><button id="paperShareButton" onclick="openPaperShare()" title="Share a document through your device">Share</button><button onclick="focusMode()" title="Focus mode">⛶</button><button id="continueAI" class="paper-ai-primary" onclick="openAIHandoff()" title="Prepare your paper for AI (⌘/Ctrl + Enter)">Continue with AI <span aria-hidden="true">↗</span></button></div></header>
+<header><b style="letter-spacing:4px;font-size:12px">PAPER <small style="letter-spacing:0;font-weight:400;opacity:.65">1.3-05</small></b><div class="paper-desk-identity"><span id="desk" title="Personalise your desk"></span><input id="name" placeholder="Document title" aria-label="Document title"></div><nav id="paperMobileHeader" aria-label="Document actions"><button id="paperMobileSave" onclick="paperMobileAction('save')" aria-label="Save document">Save</button><button id="paperMobileShare" onclick="paperMobileAction('share')" aria-label="Share document">Share</button><button id="paperMobileFile" onclick="paperMobileAction('file')" aria-label="File and workspace menu" aria-expanded="false">⋯</button></nav><div class="paper-desktop-actions"><button onclick="togglePaperMenu()" aria-label="File and workspace menu">File</button><button id="toggleFormat" onclick="toggleFormatting()" title="Typography and page layout">Formatting</button><button id="structureButton" onclick="toggleStructurePanel()" title="Headings, descriptors, numbering and inserted objects">Organise</button><button id="quickProcess" onclick="remember();selectWritingMode('process')" title="Process Blueprinting">Process</button><button id="assistantsButton" onclick="openAssistants()" title="Choose a writing assistant">More tools</button><button onclick="openUniversalSave()" title="Save or export your current document">Save</button><button id="paperShareButton" onclick="openPaperShare()" title="Share a document through your device">Share</button><button onclick="focusMode()" title="Focus mode">⛶</button><button id="continueAI" class="paper-ai-primary" onclick="openAIHandoff()" title="Prepare your paper for AI (⌘/Ctrl + Enter)">Continue with AI <span aria-hidden="true">↗</span></button></div></header>
 <nav id="formatbar" aria-label="Formatting tools">
 <button title="Undo" onclick="cmd('undo')">↶</button><button title="Redo" onclick="cmd('redo')">↷</button><span class="sep"></span>
 <select aria-label="Paragraph style" title="Paragraph style" onchange="if(this.value)cmd('formatBlock',this.value);this.selectedIndex=0"><option value="">Paragraph</option><option value="p">Normal</option><option value="h1">Heading 1</option><option value="h2">Heading 2</option><option value="h3">Heading 3</option><option value="blockquote">Quote</option></select>
@@ -1587,7 +1587,7 @@ async function universalDocx(source){
 function openUniversalSave(format,intent="save"){
  paperDownloadIntent=intent;paperExportClear();
  const dialog=$('universalSaveDialog'),scope=$('universalSaveScope');universalSaveMode=liveAssistantEnabled?liveAssistantMode:menu.style.display==='block'?universalFileDraft:'';const active=Boolean(universalSaveMode);
- scope.options[0].disabled=!active;scope.value=active?'draft':'paper';scope.hidden=paperSimpleExport()&&!active;$('universalSaveScopeLabel').hidden=scope.hidden;$('universalSaveTitle').textContent=intent==='share'?'Share document':'Save document';$('universalSaveGo').hidden=false;$('universalSaveGo').textContent='Save';$('universalSaveFormat').value=typeof format==='string'?format:'paper';$('universalSaveStatus').textContent='';updateSaveFooterVisibility();dialog.showModal();if(paperSimpleExport())paperPrepareDirectExport();
+ scope.options[0].disabled=!active;scope.value=active?'draft':'paper';scope.hidden=paperSimpleExport()&&!active;$('universalSaveScopeLabel').hidden=scope.hidden;$('universalSaveTitle').textContent=intent==='share'?'Save & share':'Save document';for(const o of $('universalSaveFormat').options){o.hidden=intent==='share'&&!['pdf','docx'].includes(o.value);o.disabled=o.hidden;if(o.value==='pdf')o.textContent=intent==='share'?'PDF document (.pdf)':'PDF (print or save)'};$('universalSaveGo').hidden=false;$('universalSaveGo').textContent='Save';$('universalSaveFormat').value=typeof format==='string'?format:'paper';$('universalSaveStatus').textContent='';updateSaveFooterVisibility();dialog.showModal();if(paperSimpleExport())paperPrepareDirectExport();
 }
 function updateSaveFooterVisibility(){
  const fmt=$('universalSaveFormat').value,scope=$('universalSaveScope'),hint=$('saveScopeHint');
@@ -1739,8 +1739,172 @@ async function vaultSaveCopy(){vaultNewDocument();if(await vaultSaveMaster()){va
 async function vaultSaveExport(data,title,ext,type){universalDownload(data,title,ext,type);showSaveStatus('Download requested · check Downloads.')}
 async function vaultStart(){const v=paperVault;vaultNewDocument();v.choice='downloads';v.firstRunDone=get('paper.firstRunDone','false')==='true';v.autoDownloads=get('paper.autoRecoveryDownloads','true')!=='false';try{v.db=await Promise.race([vaultDB(),new Promise((_,reject)=>setTimeout(()=>reject(Error('Browser storage did not respond.')),1200))]);const [choice,h,d,p,welcome,autoDownloads]=await Promise.all(['choice','folder','latest','previous','firstRunDone','autoRecoveryDownloads'].map(k=>vaultKV(k).catch(()=>null)));v.firstRunDone=v.firstRunDone||welcome===true;if(typeof autoDownloads==='boolean')v.autoDownloads=autoDownloads;v.choice='downloads';v.handle=null;v.previous=p;if(p)paperPreviousAvailable=true;if(d?.html!==undefined&&Number(d.recoveredAt)>Number(startupDraft?.recoveredAt||0)){startupDraft=d;editor.innerHTML=clean(d.html);nameField.value=d.title||'Untitled';loadLayout(d.layout);paperSavedFingerprint=d.savedFingerprint||'';paperDirtySince=Number(d.dirtySince)||0;paperFileRequested=Number(d.fileRequested)||0;vaultRestoreTools(d.workspace)}if(startupDraft?.storageId)v.docId=startupDraft.storageId;}catch(e){v.reason=vaultError(e)}if(startupDraft?.storageId)v.docId=startupDraft.storageId;vaultRestoreTools(startupDraft?.workspace);v.ready=true;vaultRemember('downloads');paperStart();if(!v.firstRunDone){$('paperFirstRun').showModal();$('paperFirstRun').addEventListener('cancel',e=>{e.preventDefault();finishPaperFirstRun()},{once:true})}else if(!v.choice)vaultRemember('downloads');setInterval(()=>requestRecoveryDownload(false),30000)}
 
-// One export pipeline; the mobile viewer gets an actual, tapped download link.
-// No custom PDF renderer, popup-based sharing, or separate share wizard.
+// Offline PDF creator. Browser layout is measured in an isolated document,
+// then painted into page-sized canvases; JPEG page images are embedded in a
+// standards-compliant PDF. Nothing is uploaded or opened in a separate tab.
+function paperPdfEncode(pages,wPt,hPt){
+ const enc=new TextEncoder(),parts=[],offsets=[0];let length=0;
+ const add=v=>{const b=typeof v==='string'?enc.encode(v):v;parts.push(b);length+=b.length};
+ const obj=(n,body)=>{offsets[n]=length;add(n+' 0 obj\n');add(body);add('\nendobj\n')};
+ add('%PDF-1.4\n');
+ obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+ obj(2,'<< /Type /Pages /Count '+pages.length+' /Kids ['+pages.map((_,i)=>(3+i*3)+' 0 R').join(' ')+'] >>');
+ for(let i=0;i<pages.length;i++){
+  const p=pages[i],n=3+i*3,image=n+1,stream=n+2;
+  obj(n,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+wPt.toFixed(3)+' '+hPt.toFixed(3)+'] /Resources << /XObject << /Im0 '+image+' 0 R >> >> /Contents '+stream+' 0 R >>');
+  offsets[image]=length;add(image+' 0 obj\n<< /Type /XObject /Subtype /Image /Width '+p.width+' /Height '+p.height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+p.bytes.length+' >>\nstream\n');add(p.bytes);add('\nendstream\nendobj\n');
+  const cmd='q '+wPt.toFixed(3)+' 0 0 '+hPt.toFixed(3)+' 0 0 cm /Im0 Do Q\n';
+  obj(stream,'<< /Length '+enc.encode(cmd).length+' >>\nstream\n'+cmd+'endstream');
+ }
+ const xref=length;add('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');for(let i=1;i<offsets.length;i++)add(String(offsets[i]).padStart(10,'0')+' 00000 n \n');
+ add('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+ return new Blob(parts,{type:'application/pdf'});
+}
+function paperPdfSlices(height,capacity,lines,forced){
+ const pages=[];let start=0;
+ const breaks=forced.filter(y=>y>1&&y<height-1).sort((a,b)=>a-b);
+ do{
+  let end=Math.min(height,start+capacity);
+  const explicit=breaks.find(y=>y>start+1&&y<=end);if(explicit!==undefined)end=explicit;
+  if(end<height&&explicit===undefined){
+   // Avoid cutting a line of text, but allow tall images/tables to continue.
+   const crossed=lines.filter(r=>r.top<end-.1&&r.bottom>end+.1&&r.top>start+1);
+   if(crossed.length){const safe=Math.min(...crossed.map(r=>r.top));if(safe>start+capacity*.55)end=safe}
+  }
+  if(end<=start+.1)end=Math.min(height,start+capacity);
+  pages.push({start,end});start=end;
+  if(pages.length>150)throw Error('This document exceeds 150 PDF pages. Share it in smaller sections or use Word.');
+ }while(start<height-.1);
+ return pages;
+}
+function paperPdfTimeout(promise,ms,message){
+ return new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(Error(message)),ms);Promise.resolve(promise).then(v=>{clearTimeout(timer);resolve(v)},e=>{clearTimeout(timer);reject(e)})});
+}
+async function paperPdfImage(src){
+ const im=new Image();im.src=src;
+ if(im.decode)await paperPdfTimeout(im.decode(),6000,'An image could not be decoded.');
+ else await paperPdfTimeout(new Promise((res,rej)=>{if(im.complete&&im.naturalWidth)res();else{im.onload=res;im.onerror=rej}}),6000,'An image could not be decoded.');
+ return im;
+}
+async function paperPdfLayout(source,width){
+ // Script-free isolated layout; external resources are intentionally blocked.
+ const frame=document.createElement('iframe');frame.setAttribute('sandbox','allow-same-origin');frame.setAttribute('aria-hidden','true');
+ frame.style.cssText='position:fixed;left:-100000px;top:0;width:'+Math.ceil(width)+'px;height:200px;border:0;visibility:hidden;pointer-events:none';
+ const content=source.root.cloneNode(true);
+ for(const im of content.querySelectorAll('img')){
+  const src=im.getAttribute('src')||'';im.removeAttribute('srcset');im.removeAttribute('loading');
+  if(!/^data:image\//i.test(src)&&!/^blob:/i.test(src)){im.removeAttribute('src');im.setAttribute('data-pdf-missing','true')}
+ }
+ const css=universalExportCSS()+'body{margin:0!important;padding:0!important;width:'+width+'px!important;max-width:none!important;overflow:visible!important}#paperPdfRoot{display:flow-root;width:100%;overflow-wrap:anywhere}hr.pagebreak{height:0;border:0;margin:0}';
+ try{
+  const loaded=new Promise((resolve,reject)=>{frame.onload=resolve;frame.onerror=reject});
+  frame.srcdoc='<!doctype html><html><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data: blob:; style-src \'unsafe-inline\';"><style>'+css+'</style></head><body><div id="paperPdfRoot">'+content.innerHTML+'</div></body></html>';
+  document.body.appendChild(frame);await paperPdfTimeout(loaded,6000,'PDF layout could not open.');
+  const doc=frame.contentDocument,root=doc?.getElementById('paperPdfRoot');if(!root)throw Error('PDF layout is not accessible in this browser.');
+  await Promise.all([...root.querySelectorAll('img')].map(im=>im.hasAttribute('data-pdf-missing')?Promise.resolve():im.decode?paperPdfTimeout(im.decode(),5000,'Image decoding timed out.').catch(()=>{}):Promise.resolve()));
+  await new Promise(r=>setTimeout(r,40));
+  return {frame,doc,root,css};
+ }catch(e){frame.remove();throw e}
+}
+function paperPdfBox(rect,base){return {x:rect.left-base.left,y:rect.top-base.top,w:rect.width,h:rect.height}}
+function paperPdfColor(v){return v&&v!=='transparent'&&v!=='rgba(0, 0, 0, 0)'&&v!=='rgba(0,0,0,0)'}
+function paperPdfFont(style){return [style.fontStyle,style.fontWeight,style.fontSize,style.fontFamily].filter(Boolean).join(' ')}
+async function paperPdfPaintPlan(doc,root){
+ const base=root.getBoundingClientRect(),win=doc.defaultView,ops=[],lines=[],forced=[];
+ const styleFor=el=>win.getComputedStyle(el);
+ function textOp(text,box,style){
+  if(!text||!box.w||!box.h)return;
+  ops.push({kind:'text',text,...box,font:paperPdfFont(style),color:style.color||'#222',dir:style.direction,decoration:style.textDecorationLine||''});lines.push({top:box.y,bottom:box.y+box.h});
+ }
+ function renderText(node){
+  if(!node.data||!node.data.trim())return;
+  const st=styleFor(node.parentElement),range=doc.createRange();let pos=0,run=null;
+  const flush=()=>{if(run){textOp(run.text,{x:run.x,y:run.y,w:run.right-run.x,h:run.h},st);run=null}};
+  // Grapheme clusters keep accents, surrogate pairs and emoji intact.
+  const chars=typeof Intl.Segmenter==='function'?[...new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(node.data)].map(x=>x.segment):Array.from(node.data);
+  for(const ch of chars){
+   const next=pos+ch.length;range.setStart(node,pos);range.setEnd(node,next);pos=next;
+   const r=range.getBoundingClientRect();if(!r.width||!r.height)continue;const box=paperPdfBox(r,base);
+   if(run&&Math.abs(box.y-run.y)<.6&&Math.abs(box.x-run.right)<2.5){run.text+=ch;run.right=box.x+box.w;run.h=Math.max(run.h,box.h)}
+   else{flush();run={text:ch,x:box.x,y:box.y,right:box.x+box.w,h:box.h}}
+  }
+  flush();
+ }
+ async function walk(node){
+  if(node.nodeType===3){renderText(node);return}
+  if(node.nodeType!==1)return;
+  const st=styleFor(node);if(st.display==='none'||st.visibility==='hidden')return;
+  const box=paperPdfBox(node.getBoundingClientRect(),base);
+  if(node.matches('hr.pagebreak,.universal-chart-page'))forced.push(box.y);
+  if(box.w&&box.h){
+   if(paperPdfColor(st.backgroundColor))ops.push({kind:'rect',...box,color:st.backgroundColor});
+   for(const [side,coords] of [['Top',[box.x,box.y,box.w,0]],['Right',[box.x+box.w,box.y,0,box.h]],['Bottom',[box.x,box.y+box.h,box.w,0]],['Left',[box.x,box.y,0,box.h]]]){
+    const bw=parseFloat(st['border'+side+'Width']);const color=st['border'+side+'Color'];if(bw>0&&st['border'+side+'Style']!=='none'&&paperPdfColor(color))ops.push({kind:'line',coords,width:bw,color});
+   }
+  }
+  if(node.tagName==='IMG'||node.localName==='svg'){
+   if(box.w&&box.h){
+    let im=node;
+    if(node.localName==='svg'){
+     const xml=new XMLSerializer().serializeToString(node);im=await paperPdfImage('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(xml));
+    }else if(!node.naturalWidth||node.hasAttribute('data-pdf-missing'))throw Error('An embedded image is unavailable. Share as Word or remove the unavailable image.');
+    ops.push({kind:'image',...box,image:im});
+   }
+   return;
+  }
+  if(node.tagName==='LI'){
+   const marker=node.getAttribute('data-paper-marker')||(st.listStyleType==='none'?'':node.parentElement?.tagName==='OL'?String((Number(node.parentElement.getAttribute('start'))||1)+[...node.parentElement.children].indexOf(node))+'.':'•');
+   if(marker){const h=parseFloat(st.fontSize)*1.2;textOp(marker,{x:Math.max(0,box.x-h*1.1),y:box.y,w:h,h},st)}
+  }
+  for(const child of node.childNodes)await walk(child);
+ }
+ // Do not paint the iframe root's background; each PDF page is white.
+ for(const child of root.childNodes)await walk(child);
+ const height=Math.max(1,root.getBoundingClientRect().height,...lines.map(r=>r.bottom),...ops.map(o=>o.y!==undefined?o.y+(o.h||0):0));
+ return {ops,lines,forced,height};
+}
+function paperPdfDrawOps(ctx,ops,start,end){
+ for(const op of ops){
+  if(op.kind==='line'){
+   const [x,y,w,h]=op.coords;if(Math.max(y,y+h)<start||Math.min(y,y+h)>end)continue;
+   ctx.strokeStyle=op.color;ctx.lineWidth=op.width;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w,y+h);ctx.stroke();continue;
+  }
+  if(op.y+op.h<start||op.y>end)continue;
+  if(op.kind==='rect'){ctx.fillStyle=op.color;ctx.fillRect(op.x,op.y,op.w,op.h)}
+  else if(op.kind==='image'){ctx.drawImage(op.image,op.x,op.y,op.w,op.h)}
+  else if(op.kind==='text'){
+   ctx.font=op.font;ctx.fillStyle=op.color;ctx.textBaseline='alphabetic';ctx.textAlign='left';ctx.direction=op.dir||'ltr';
+   const m=ctx.measureText(op.text),ascent=m.fontBoundingBoxAscent??m.actualBoundingBoxAscent??op.h*.8,descent=m.fontBoundingBoxDescent??m.actualBoundingBoxDescent??op.h*.2;
+   const baseline=op.y+(op.h-ascent-descent)/2+ascent;
+   ctx.fillText(op.text,op.x,baseline);
+   if(op.decoration.includes('underline'))ctx.fillRect(op.x,baseline+1,op.w,1);
+   if(op.decoration.includes('line-through'))ctx.fillRect(op.x,baseline-ascent*.35,op.w,1);
+  }
+ }
+}
+async function paperPdfBlob(source){
+ const px=96/25.4,W=layout.w*px,H=layout.h*px,left=layout.l*px,right=layout.r*px,top=layout.t*px,bottom=layout.b*px;
+ const width=W-left-right,capacity=H-top-bottom;if(width<50||capacity<50)throw Error('The paper margins leave too little room for a PDF.');
+ const prepared=await paperPdfLayout(source,width);
+ try{
+  const plan=await paperPdfPaintPlan(prepared.doc,prepared.root),slices=paperPdfSlices(plan.height,capacity,plan.lines,plan.forced),pages=[],scale=Math.min(2,2400/Math.max(W,H));
+  for(let i=0;i<slices.length;i++){
+   const {start,end}=slices[i],canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(W*scale));canvas.height=Math.max(1,Math.round(H*scale));
+   const ctx=canvas.getContext('2d',{alpha:false});if(!ctx)throw Error('PDF rendering is not supported by this browser.');
+   ctx.scale(canvas.width/W,canvas.height/H);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
+   ctx.save();ctx.beginPath();ctx.rect(left,top,width,Math.min(capacity,end-start));ctx.clip();ctx.translate(left,top-start);paperPdfDrawOps(ctx,plan.ops,start,end);ctx.restore();
+   const footer=paperFooterSettings(layout);ctx.font='12px Arial';ctx.fillStyle='#5b5363';ctx.textBaseline='middle';const fy=H-Math.max(8,bottom/2);
+   if(footer.footerText){ctx.textAlign='left';ctx.fillText(footer.footerText,left,fy,Math.max(1,width*(footer.pageNumbers?.65:1)))}
+   if(footer.pageNumbers){ctx.textAlign='right';ctx.fillText('Page '+(i+1)+' of '+slices.length,W-right,fy)}
+   const jpeg=await new Promise((resolve,reject)=>{try{canvas.toBlob(b=>b?resolve(b):reject(Error('PDF page could not be encoded.')),'image/jpeg',.93)}catch(e){reject(e)}});
+   pages.push({width:canvas.width,height:canvas.height,bytes:new Uint8Array(await jpeg.arrayBuffer())});canvas.width=1;canvas.height=1;
+   if(i%3===2)await new Promise(r=>setTimeout(r,0));
+  }
+  return paperPdfEncode(pages,layout.w*72/25.4,layout.h*72/25.4);
+ }finally{prepared.frame.remove()}
+}
+
+// One export pipeline; normal Save stays unchanged; share creates a real file.
 let paperDownloadIntent='save',paperDownloadGeneration=0,paperDownloadFile=null,paperDownloadURL='',paperDownloadSnapshot=null;
 function paperSimpleExport(){return window.matchMedia('(max-width:900px)').matches||paperDownloadIntent==='share'}
 function paperExportName(title,ext){return (String(title||'Untitled').replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').trim().slice(0,150)||'Untitled')+ext}
@@ -1757,8 +1921,8 @@ function paperExportDataURL(blob){
 async function paperPrepareDirectExport(){
  paperExportClear();
  const gen=paperDownloadGeneration,fmt=$('universalSaveFormat').value,scope=$('universalSaveScope').value,go=$('universalSaveGo'),status=$('universalSaveStatus');
- go.hidden=fmt!=='pdf';go.textContent=fmt==='pdf'?'Print / Save PDF':'Save';
- if(fmt==='pdf'){
+ go.hidden=fmt!=='pdf'||paperDownloadIntent==='share';go.textContent=fmt==='pdf'?'Print / Save PDF':'Save';
+ if(fmt==='pdf'&&paperDownloadIntent!=='share'){
   status.textContent='';$('saveLocationHint').textContent='Use your browser’s print dialog to save PDF.';
   return;
  }
@@ -1770,7 +1934,8 @@ async function paperPrepareDirectExport(){
    data=JSON.stringify({version:3,title:snapshot.title,author,html:snapshot.html,layout:snapshot.layout,cursor:snapshot.cursor,workspace:vaultToolState()});
   }else{
    const source=universalSource(scope,fmt);title=source.title;
-   if(fmt==='docx'){data=await universalDocx(source);ext='.docx';type='application/vnd.openxmlformats-officedocument.wordprocessingml.document'}
+   if(fmt==='pdf'){data=await paperPdfBlob(source);ext='.pdf';type='application/pdf'}
+   else if(fmt==='docx'){data=await universalDocx(source);ext='.docx';type='application/vnd.openxmlformats-officedocument.wordprocessingml.document'}
    else if(fmt==='paper'){
     const r=source.root.cloneNode(true);r.querySelectorAll('.universal-chart-page').forEach(n=>n.remove());
     if(source.mode==='process'){const p=processPlan(processData);p.source=JSON.parse(JSON.stringify(processData));r.replaceChildren(makeProcessDocument(p))}
@@ -1788,8 +1953,8 @@ async function paperPrepareDirectExport(){
   paperDownloadFile=exported;paperDownloadURL=url;paperDownloadSnapshot=snapshot;
   const link=$('paperDirectDownload');link.href=url;link.download=exported.name;link.textContent='Download '+exported.name;link.hidden=false;
   const shareSupported=paperCanShare(exported);$('paperDirectShare').hidden=paperDownloadIntent!=='share'||!shareSupported;
-  if(paperDownloadIntent==='share'&&shareSupported){status.textContent='File ready. Tap Share to select WhatsApp.';$('saveLocationHint').textContent='You can also download a copy.'}
-  else if(paperDownloadIntent==='share'){status.textContent='Direct sharing is unavailable in this viewer. Download the file, then share it from your device’s Files app.'}
+  if(paperDownloadIntent==='share'&&shareSupported){status.textContent='';$('saveFormatHint').textContent='';$('saveLocationHint').textContent='Saves a copy to Downloads and opens your phone’s sharing menu.';link.hidden=true;$('paperDirectShare').textContent='Save & share'}
+  else if(paperDownloadIntent==='share'){status.textContent='Direct file sharing is unavailable. Download the file and share it from Downloads.'}
   else status.textContent='File ready.';
  }catch(e){if(gen===paperDownloadGeneration)status.textContent='Unable to prepare file: '+e.message}
 }
@@ -1801,11 +1966,16 @@ function paperDirectDownloadRequested(){
 async function paperDirectShareFile(){
  const file=paperDownloadFile;if(!file||!paperCanShare(file))return;
  const gen=paperDownloadGeneration;const button=$('paperDirectShare');button.disabled=true;
- try{await navigator.share({files:[file]});if(gen===paperDownloadGeneration)$('universalSaveDialog').close()}
- catch(e){if(gen===paperDownloadGeneration)$('universalSaveStatus').textContent=e.name==='AbortError'?'Sharing cancelled.':'Unable to share directly. Download the file instead.'}
+ try{
+  // Keep both requests in the very same user gesture, before any await.
+  // The browser handles saving; the share sheet receives the identical File.
+  const link=$('paperDirectDownload');link.click();
+  await navigator.share({files:[file]});if(gen===paperDownloadGeneration)$('universalSaveDialog').close()
+ }
+ catch(e){if(gen===paperDownloadGeneration){$('paperDirectDownload').hidden=false;$('universalSaveStatus').textContent=e.name==='AbortError'?'Sharing cancelled. Download requested.':'Could not open sharing. Check Downloads, then share the file from there.'}}
  finally{if(gen===paperDownloadGeneration)button.disabled=false}
 }
-function openPaperShare(){openUniversalSave('docx','share')}
+function openPaperShare(){openUniversalSave('pdf','share')}
 $('universalSaveDialog').addEventListener('close',()=>{paperExportClear();paperDownloadIntent='save'});
 $('paperDirectDownload').addEventListener('click',paperDirectDownloadRequested);
 $('paperDirectShare').addEventListener('click',paperDirectShareFile);
